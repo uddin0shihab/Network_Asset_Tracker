@@ -22,6 +22,18 @@ interface NetworkAssetDao {
         supportLevel: String,
         contractStatus: String
     ): Int
+    @Query("""
+    DELETE FROM ContractSupportDetails
+    WHERE sales_order_no = :salesOrderNo
+    AND NOT EXISTS (
+        SELECT 1 FROM DeviceInfo
+        WHERE DeviceInfo.sales_order_no =
+              ContractSupportDetails.sales_order_no
+    )
+""")
+    suspend fun deleteContract(
+        salesOrderNo: String
+    ): Int
 
     @Insert
     suspend fun insertDevice(device: DeviceInfo)
@@ -40,6 +52,17 @@ interface NetworkAssetDao {
         location: String,
         salesOrderNo: String
     ): Int
+    @Query("""
+    DELETE FROM DeviceInfo
+    WHERE serial_no = :serialNo
+    AND NOT EXISTS (
+        SELECT 1 FROM HealthCheckReport
+        WHERE HealthCheckReport.ip_address = DeviceInfo.ip_address
+    )
+""")
+    suspend fun deleteDevice(
+        serialNo: String
+    ): Int
 
     @Insert
     suspend fun insertHealthReport(report: HealthCheckReport)
@@ -54,6 +77,13 @@ interface NetworkAssetDao {
         healthStatus: String,
         firmwareVulnerabilities: String
     ): Int
+    @Query("""
+    DELETE FROM HealthCheckReport
+    WHERE ip_address = :ipAddress
+""")
+    suspend fun deleteHealthReport(
+        ipAddress: String
+    ): Int
 
     @Insert
     suspend fun insertDeviceModel(model: DeviceModel)
@@ -67,6 +97,18 @@ interface NetworkAssetDao {
         modelNo: String,
         deviceType: String,
         manufacturer: String
+    ): Int
+
+    @Query("""
+    DELETE FROM DeviceModel
+    WHERE model_no = :modelNo
+    AND NOT EXISTS (
+        SELECT 1 FROM DeviceInfo
+        WHERE DeviceInfo.model_no = DeviceModel.model_no
+    )
+""")
+    suspend fun deleteDeviceModel(
+        modelNo: String
     ): Int
 
     @Query("SELECT * FROM DeviceInfo")

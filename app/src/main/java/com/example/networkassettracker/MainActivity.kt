@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.example.networkassettracker.database.NetworkAssetDao
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 class MainActivity : ComponentActivity() {
 
@@ -248,6 +250,8 @@ fun Greeting(
             onClick = {
                 showAddModelForm = true
                 showAddDeviceForm = false
+                showAddContractForm = false
+                showAddHealthForm = false
             },
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -368,6 +372,72 @@ fun Greeting(
             ) {
                 Text("Update Report")
             }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            var showDeleteConfirmation by remember {
+                mutableStateOf(false)
+            }
+
+            Button(
+                onClick = {
+                    showDeleteConfirmation = true
+                },
+                enabled = newHealthIpAddress.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Delete Report")
+            }
+
+            if (showDeleteConfirmation) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showDeleteConfirmation = false
+                    },
+                    title = {
+                        Text("Confirm Delete")
+                    },
+                    text = {
+                        Text("Delete health report for ${newHealthIpAddress.trim()}?")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteConfirmation = false
+
+                                coroutineScope.launch {
+                                    try {
+                                        if (dao != null) {
+                                            val deletedRows = dao.deleteHealthReport(
+                                                newHealthIpAddress.trim()
+                                            )
+
+                                            if (deletedRows > 0) {
+                                                searchResult = "Health report deleted successfully!"
+                                                showAddHealthForm = false
+                                            } else {
+                                                searchResult = "No existing health report found."
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        searchResult = "Unable to delete report: ${e.message}"
+                                    }
+                                }
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteConfirmation = false
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
         }
 
         if (showAddContractForm) {
@@ -469,6 +539,72 @@ fun Greeting(
             ) {
                 Text("Update Contract")
             }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            var showDeleteContractConfirmation by remember {
+                mutableStateOf(false)
+            }
+
+            Button(
+                onClick = {
+                    showDeleteContractConfirmation = true
+                },
+                enabled = newContractOrderNo.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Delete Contract")
+            }
+
+            if (showDeleteContractConfirmation) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showDeleteContractConfirmation = false
+                    },
+                    title = {
+                        Text("Delete Contract")
+                    },
+                    text = {
+                        Text("Are you sure you want to delete this contract?")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteContractConfirmation = false
+
+                                coroutineScope.launch {
+                                    try {
+                                        if (dao != null) {
+                                            val deletedRows = dao.deleteContract(
+                                                newContractOrderNo.trim()
+                                            )
+
+                                            if (deletedRows > 0) {
+                                                searchResult = "Contract deleted successfully!"
+                                                showAddContractForm = false
+                                            } else {
+                                                searchResult = "Contract not found or still in use."
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        searchResult = "Unable to delete contract: ${e.message}"
+                                    }
+                                }
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteContractConfirmation = false
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
         }
 
         if (showAddModelForm) {
@@ -558,6 +694,76 @@ fun Greeting(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Update Model")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            var showDeleteModelConfirmation by remember {
+                mutableStateOf(false)
+            }
+
+            Button(
+                onClick = {
+                    showDeleteModelConfirmation = true
+                },
+                enabled = newModelNo.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Delete Model")
+            }
+
+            if (showDeleteModelConfirmation) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showDeleteModelConfirmation = false
+                    },
+                    title = {
+                        Text("Delete Device Model")
+                    },
+                    text = {
+                        Text("Are you sure you want to delete model $newModelNo?")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteModelConfirmation = false
+
+                                coroutineScope.launch {
+                                    try {
+                                        if (dao != null) {
+                                            val deletedRows =
+                                                dao.deleteDeviceModel(
+                                                    newModelNo.trim()
+                                                )
+
+                                            if (deletedRows > 0) {
+                                                searchResult =
+                                                    "Device model deleted successfully!"
+                                                showAddModelForm = false
+                                            } else {
+                                                searchResult =
+                                                    "Model not found or still in use."
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        searchResult =
+                                            "Unable to delete model: ${e.message}"
+                                    }
+                                }
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteModelConfirmation = false
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
             }
         }
         if (showAddDeviceForm) {
@@ -672,6 +878,72 @@ fun Greeting(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Update Device")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            var showDeleteDeviceConfirmation by remember {
+                mutableStateOf(false)
+            }
+
+            Button(
+                onClick = {
+                    showDeleteDeviceConfirmation = true
+                },
+                enabled = newSerialNumber.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Delete Device")
+            }
+
+            if (showDeleteDeviceConfirmation) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showDeleteDeviceConfirmation = false
+                    },
+                    title = {
+                        Text("Confirm Delete")
+                    },
+                    text = {
+                        Text("Delete device ${newSerialNumber.trim()}?")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteDeviceConfirmation = false
+
+                                coroutineScope.launch {
+                                    try {
+                                        if (dao != null) {
+                                            val deletedRows = dao.deleteDevice(
+                                                newSerialNumber.trim()
+                                            )
+
+                                            if (deletedRows > 0) {
+                                                searchResult = "Device deleted successfully!"
+                                                showAddDeviceForm = false
+                                            } else {
+                                                searchResult = "Device not found or associated health report exists."
+                                            }
+                                        }
+                                    } catch (e: Exception) {
+                                        searchResult = "Unable to delete device: ${e.message}"
+                                    }
+                                }
+                            }
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showDeleteDeviceConfirmation = false
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
             }
         }
     }
