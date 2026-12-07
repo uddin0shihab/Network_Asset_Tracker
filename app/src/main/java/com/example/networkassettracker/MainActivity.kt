@@ -238,10 +238,13 @@ fun Greeting(
         Button(
             onClick = {
                 showAddDeviceForm = true
+                showAddModelForm = false
+                showAddContractForm = false
+                showAddHealthForm = false
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add New Device")
+            Text("Add/Del Device")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -255,7 +258,7 @@ fun Greeting(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add New Device Model")
+            Text("Add/Del Device Model")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -265,10 +268,11 @@ fun Greeting(
                 showAddContractForm = true
                 showAddDeviceForm = false
                 showAddModelForm = false
+                showAddHealthForm = false
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add New Support Contract")
+            Text("Add/Del Support Contract")
         }
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -281,7 +285,7 @@ fun Greeting(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add New Health Check Report")
+            Text("Add/Del Health Check Report")
         }
 
         if (showAddHealthForm) {
@@ -816,34 +820,55 @@ fun Greeting(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = {
-                    coroutineScope.launch {
-                        try {
-                            if (dao != null) {
-                                dao.insertDevice(
-                                    DeviceInfo(
-                                        serial_no = newSerialNumber.trim(),
-                                        device_name = newDeviceName.trim(),
-                                        model_no = newModelNumber.trim(),
-                                        ip_address = newIpAddress.trim(),
-                                        location = newLocation.trim(),
-                                        sales_order_no = newSalesOrderNumber.trim()
-                                    )
-                                )
 
-                                searchResult = "Device saved successfully!"
-                                showAddDeviceForm = false
+                    onClick = {
+                        coroutineScope.launch {
+
+                            val ipParts = newIpAddress.trim().split(".")
+
+                            val isValidIp = ipParts.size == 4 &&
+                                    ipParts.all { part ->
+                                        part.isNotEmpty() &&
+                                                part.all { it in '0'..'9' } &&
+                                                part.toIntOrNull() in 0..255
+                                    }
+
+                            if (!isValidIp) {
+                                searchResult = "Invalid IPv4 address."
+                                return@launch
                             }
-                        } catch (e: Exception) {
-                            searchResult = "Unable to save device: ${e.message}"
+
+                            try {
+                                if (dao != null) {
+                                    dao.insertDevice(
+                                        DeviceInfo(
+                                            serial_no = newSerialNumber.trim(),
+                                            device_name = newDeviceName.trim(),
+                                            model_no = newModelNumber.trim(),
+                                            ip_address = newIpAddress.trim(),
+                                            location = newLocation.trim(),
+                                            sales_order_no = newSalesOrderNumber.trim()
+                                        )
+                                    )
+
+                                    searchResult = "Device saved successfully!"
+                                    showAddDeviceForm = false
+                                }
+                            } catch (e: Exception) {
+                                searchResult = "Unable to save device: ${e.message}"
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Save Device")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+                    },
+                    enabled = newSerialNumber.isNotBlank() &&
+                            newDeviceName.isNotBlank() &&
+                            newModelNumber.isNotBlank() &&
+                            newIpAddress.isNotBlank() &&
+                            newLocation.isNotBlank() &&
+                            newSalesOrderNumber.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Save Device")
+                }
 
             Button(
                 onClick = {
